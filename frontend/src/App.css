@@ -1303,3 +1303,508 @@
   object-fit: contain;
   z-index: 1;
 }
+/* =====================================
+   TELA DE PRÉVIA DO AGENDAMENTO
+===================================== */
+
+.conteudo-agendamento {
+  box-sizing: border-box;
+  width: min(100%, 1440px);
+  min-height: calc(100vh - 96px);
+  margin: 0 auto;
+  padding: 32px;
+  color: #102d67;
+}
+
+.titulo-agendamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.titulo-agendamento h1 {
+  margin: 0 0 6px;
+  color: #102d67;
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+}
+
+.titulo-agendamento p {
+  margin: 0;
+  color: #52627b;
+  line-height: 1.5;
+}
+
+.etiqueta-etapa {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  border-radius: 20px;
+  background: #e5f4ec;
+  color: #176b43;
+  font-size: 0.9em;
+  font-weight: 800;
+}
+
+.aviso-demonstracao {
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  border: 1px solid #d7a93b;
+  border-radius: 10px;
+  background: #fff8e5;
+  color: #614900;
+  line-height: 1.5;
+}
+
+.layout-agendamento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(270px, 0.8fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.card-agendamento,
+.resumo-agendamento {
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid #d8e1ef;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(16 45 103 / 7%);
+}
+
+.secao-agendamento + .secao-agendamento {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e3eaf4;
+}
+
+.secao-agendamento h2,
+.resumo-agendamento h2 {
+  margin: 0 0 16px;
+  color: #102d67;
+  font-size: 1.2em;
+}
+
+.secao-agendamento label,
+.rotulo-horarios {
+  display: block;
+  margin: 14px 0 8px;
+  color: #263b5d;
+  font-weight: 700;
+}
+
+.secao-agendamento select,
+.secao-agendamento input[type="date"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #bdcbe0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #172b4d;
+  font: inherit;
+}
+
+.grade-horarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(70px, 1fr));
+  gap: 10px;
+}
+
+.grade-horarios button {
+  min-height: 44px;
+  border: 1px solid #123b92;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #123b92;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grade-horarios button:hover:not(:disabled),
+.grade-horarios button.horario-selecionado {
+  background: #123b92;
+  color: #ffffff;
+}
+
+.grade-horarios button:disabled {
+  border-color: #d5dce7;
+  background: #f3f5f8;
+  color: #8792a3;
+  cursor: not-allowed;
+}
+
+.ajuda-agendamento {
+  margin: 9px 0 0;
+  color: #52627b;
+  font-size: 0.9em;
+}
+
+.botao-confirmar-agendamento {
+  margin-top: 26px;
+}
+
+.mensagem-agendamento {
+  margin: 16px 0 0;
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: #eaf5ee;
+  color: #176b43;
+  line-height: 1.5;
+}
+
+.resumo-agendamento h2 {
+  margin-bottom: 20px;
+}
+
+.item-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e3eaf4;
+}
+
+.item-resumo span {
+  color: #52627b;
+  font-size: 0.9em;
+}
+
+.item-resumo strong {
+  overflow-wrap: anywhere;
+  color: #102d67;
+}
+
+.texto-resumo {
+  margin: 20px 0 0;
+  color: #52627b;
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+
+.botao-previa-agendamento {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border: 0;
+  background: transparent;
+  color: #123b84;
+  font: inherit;
+  font-size: 0.92em;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.alto-contraste .conteudo-agendamento {
+  color: #ffffff;
+}
+
+.alto-contraste .titulo-agendamento h1,
+.alto-contraste .titulo-agendamento p,
+.alto-contraste .secao-agendamento h2,
+.alto-contraste .resumo-agendamento h2,
+.alto-contraste .secao-agendamento label,
+.alto-contraste .rotulo-horarios,
+.alto-contraste .item-resumo strong,
+.alto-contraste .texto-resumo {
+  color: #ffff00;
+}
+
+.alto-contraste .aviso-demonstracao {
+  border: 2px solid #ffff00;
+  background: #151515;
+  color: #ffffff;
+}
+
+.alto-contraste .card-agendamento,
+.alto-contraste .resumo-agendamento {
+  border: 2px solid #ffff00;
+  background: #151515;
+}
+
+.alto-contraste .secao-agendamento select,
+.alto-contraste .secao-agendamento input[type="date"] {
+  border: 2px solid #ffff00;
+  background: #080808;
+  color: #ffffff;
+}
+
+.alto-contraste .item-resumo span,
+.alto-contraste .ajuda-agendamento {
+  color: #ffffff;
+}
+
+.alto-contraste .botao-previa-agendamento {
+  color: #ffff00;
+}
+
+.alto-contraste .mensagem-agendamento {
+  border: 1px solid #ffff00;
+  background: #151515;
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .conteudo-agendamento {
+    padding: 24px 20px;
+  }
+
+  .titulo-agendamento {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .layout-agendamento {
+    grid-template-columns: 1fr;
+  }
+
+  .card-agendamento,
+  .resumo-agendamento {
+    padding: 22px 18px;
+  }
+
+  .grade-horarios {
+    grid-template-columns: repeat(2, minmax(70px, 1fr));
+  }
+}
+/* =====================================
+   PÁGINA INICIAL DO BENEFICIÁRIO
+===================================== */
+
+.pagina-inicio {
+  box-sizing: border-box;
+  width: min(100%, 1357px);
+  min-height: calc(100vh - 96px);
+  margin: 0 auto;
+  padding: 18px 32px 42px;
+  color: #102d67;
+}
+
+.cabecalho.cabecalho-inicio {
+  display: flex;
+  width: min(100%, 1440px);
+  min-height: 96px;
+  height: auto;
+  margin: 0 auto;
+  padding: 12px 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+}
+
+.cabecalho-inicio .controles-acessibilidade {
+  margin-left: auto;
+}
+
+.acoes-cabecalho-inicio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.botao-notificacao,
+.botao-perfil-inicio {
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: #102d67;
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao-notificacao {
+  width: 42px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.botao-notificacao:hover,
+.botao-perfil-inicio:hover {
+  background: #eef4ff;
+}
+
+.botao-perfil-inicio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+
+.icone-perfil-inicio {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid #123b84;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.caminho-inicio {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 20px;
+  color: #25436f;
+  font-size: 0.9em;
+}
+
+.banner-inclusao-digital {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1293 / 460;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 3px 5px rgb(0 0 0 / 20%);
+}
+
+.atalhos-inicio {
+  margin-top: 24px;
+}
+
+.atalhos-inicio h1 {
+  margin: 0 0 16px;
+  color: #102d67;
+  font-size: 1.25em;
+  font-weight: 800;
+}
+
+.grade-atalhos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.cartao-atalho {
+  display: flex;
+  min-height: 112px;
+  padding: 16px 10px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #e0e8f4;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #123b84;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.cartao-atalho:hover {
+  transform: translateY(-2px);
+  border-color: #9db7e2;
+  box-shadow: 0 6px 16px rgb(16 45 103 / 10%);
+}
+
+.cartao-atalho:focus-visible,
+.botao-perfil-inicio:focus-visible,
+.botao-notificacao:focus-visible {
+  outline: 3px solid #2675d8;
+  outline-offset: 3px;
+}
+
+.mensagem-inicio {
+  max-width: 1120px;
+  margin: 16px auto 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #25436f;
+  line-height: 1.5;
+}
+
+.alto-contraste .pagina-inicio {
+  color: #ffffff;
+}
+
+.alto-contraste .caminho-inicio,
+.alto-contraste .atalhos-inicio h1 {
+  color: #ffff00;
+}
+
+.alto-contraste .cartao-atalho,
+.alto-contraste .mensagem-inicio {
+  border: 2px solid #ffff00;
+  background: #151515;
+  color: #ffff00;
+}
+
+.alto-contraste .botao-notificacao,
+.alto-contraste .botao-perfil-inicio {
+  color: #ffff00;
+}
+
+.alto-contraste .cabecalho.cabecalho-inicio {
+  background: #080808;
+  border-bottom: 2px solid #ffff00;
+}
+
+@media (max-width: 900px) {
+  .cabecalho.cabecalho-inicio {
+    flex-wrap: wrap;
+  }
+
+  .cabecalho-inicio .controles-acessibilidade {
+    margin-left: 0;
+  }
+
+  .acoes-cabecalho-inicio {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .pagina-inicio {
+    padding: 18px 20px 32px;
+  }
+
+  .grade-atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .cartao-atalho {
+    min-height: 100px;
+  }
+
+  .cabecalho.cabecalho-inicio {
+    align-items: flex-start;
+  }
+
+  .acoes-cabecalho-inicio {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px) {
+  .banner-inclusao-digital {
+    border-radius: 12px;
+  }
+
+  .grade-atalhos {
+    gap: 9px;
+  }
+
+  .cartao-atalho {
+    padding: 12px 7px;
+    font-size: 0.92em;
+  }
+}

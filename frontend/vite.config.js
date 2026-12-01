@@ -1,4 +1,3 @@
-
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -15,17 +14,12 @@ export default defineConfig({
       manifest: {
         name: "Atende Você",
         short_name: "Atende Você",
-
-        description:
-          "Sistema de agendamento de consultas médicas",
-
+        description: "Sistema de agendamento de consultas médicas",
         theme_color: "#123b84",
         background_color: "#eef4ff",
-
         display: "standalone",
         start_url: "/",
         scope: "/",
-
         lang: "pt-BR",
 
         icons: [
@@ -51,10 +45,18 @@ export default defineConfig({
       },
 
       workbox: {
-        globPatterns: [
-          "**/*.{js,css,html,ico,png,svg,webp}",
-        ],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp}"],
       },
     }),
   ],
+
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
+  },
 });
