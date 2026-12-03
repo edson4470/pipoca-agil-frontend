@@ -24,28 +24,7 @@ function formatarCPF(valor) {
 }
 
 function validarCPF(valor) {
-  const cpf = valor.replace(/\D/g, "");
-
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) {
-    return false;
-  }
-
-  for (let tamanho = 9; tamanho <= 10; tamanho += 1) {
-    let soma = 0;
-
-    for (let i = 0; i < tamanho; i += 1) {
-      soma += Number(cpf[i]) * (tamanho + 1 - i);
-    }
-
-    const resto = (soma * 10) % 11;
-    const digito = resto === 10 ? 0 : resto;
-
-    if (digito !== Number(cpf[tamanho])) {
-      return false;
-    }
-  }
-
-  return true;
+  return valor.replace(/\D/g, "").length === 11;
 }
 
 function formatarTelefone(valor) {
@@ -81,11 +60,6 @@ function validarCelular(valor) {
   return /^\d{2}9\d{8}$/.test(numeros);
 }
 
-function validarTelefoneFixo(valor) {
-  const numeros = valor.replace(/\D/g, "");
-  return !numeros || /^[1-9][1-9][2-5]\d{7}$/.test(numeros);
-}
-
 function obterDataLocal() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -95,14 +69,41 @@ function obterDataLocal() {
   return `${ano}-${mes}-${dia}`;
 }
 
-function validarDataNascimento(valor) {
-  return Boolean(valor) && valor < obterDataLocal();
+function obterDataLocalComDeslocamento(dias) {
+  const data = new Date();
+  data.setHours(12, 0, 0, 0);
+  data.setDate(data.getDate() + dias);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+
+  return `${ano}-${mes}-${dia}`;
 }
 
+function formatarDataCompleta(data) {
+  if (!data) {
+    return "";
+  }
+
+  const dataLocal = new Date(`${data}T12:00:00`);
+  const texto = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(dataLocal);
+
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+const unidadeAtendimento = {
+  nome: "Unidade Básica de Saúde Central",
+  endereco: "Rua das Flores, 120, Centro.",
+  cidadeCep: "Rio Claro / SP. CEP 13500-000",
+};
+
 function validarSenha(valor) {
-  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,72}$/.test(
-    valor
-  );
+  return /^\d+$/.test(valor);
 }
 
 function validarUsuarioLogin(valor) {
@@ -180,9 +181,9 @@ function IconeAtalho({ tipo }) {
 function App() {
   const [telaAtual, setTelaAtual] = useState("login");
   const [etapaCadastro, setEtapaCadastro] = useState(1);
+  const [etapaAgendamento, setEtapaAgendamento] = useState(1);
 
   const [mensagem, setMensagem] = useState("");
-  const [mensagemCadastro, setMensagemCadastro] = useState("");
   const [mensagemInicio, setMensagemInicio] = useState("");
 
   const [identificador, setIdentificador] = useState("");
@@ -198,17 +199,11 @@ function App() {
     nome: "",
     cpf: "",
     celular: "",
-    dataNascimento: "",
-    telefoneFixo: "",
-    pwd: "",
-    email: "",
     senha: "",
-    confirmarSenha: "",
   });
 
   const [camposTocados, setCamposTocados] = useState({});
   const [mostrarSenhaCadastro, setMostrarSenhaCadastro] = useState(false);
-  const [salvandoCadastro, setSalvandoCadastro] = useState(false);
 
   const [agendamento, setAgendamento] = useState({
     especialidade: "GERIATRA",
@@ -229,38 +224,43 @@ function App() {
   const identificadorInvalido =
     identificadorTocado && !validarUsuarioLogin(identificador);
 
-  const especialidadeSelecionada = especialidadesDisponiveis.find(
-    (especialidade) => especialidade.codigo === agendamento.especialidade
-  );
-
   const modalidadeApi = agendamento.modalidade.toUpperCase();
-
-  const profissionaisDisponiveis = Array.from(
-    new Map(
-      slotsDisponiveis.map((slot) => [
-        slot.doctorId,
-        { id: slot.doctorId, nome: slot.doctorName },
-      ])
-    ).values()
-  );
-
-  const profissionalSelecionado = profissionaisDisponiveis.find(
-    (profissional) => profissional.id === agendamento.profissional
-  );
-
-  const slotsDoProfissional = slotsDisponiveis.filter(
-    (slot) =>
-      slot.doctorId === agendamento.profissional &&
-      slot.modality === modalidadeApi
-  );
 
   const slotSelecionado = slotsDisponiveis.find(
     (slot) => String(slot.id) === String(agendamento.slotId)
   );
 
+  const horariosAgrupados = Object.values(
+    slotsDisponiveis.reduce((grupos, slot) => {
+      if (slot.modality !== modalidadeApi) {
+        return grupos;
+      }
+
+      const data =
+        slot.date || slot.agendaDate || slot.slotDate || slot.day || "";
+      const chave = `${data}-${slot.doctorId}`;
+
+      if (!grupos[chave]) {
+        grupos[chave] = {
+          data,
+          doctorId: slot.doctorId,
+          doctorName: slot.doctorName,
+          slots: [],
+        };
+      }
+
+      grupos[chave].slots.push(slot);
+      return grupos;
+    }, {})
+  ).sort((primeiro, segundo) => primeiro.data.localeCompare(segundo.data));
+
   useEffect(() => {
-    if (telaAtual !== "agendamento" || !agendamento.data) {
+    if (telaAtual !== "agendamento") {
       setSlotsDisponiveis([]);
+      return undefined;
+    }
+
+    if (etapaAgendamento !== 2) {
       return undefined;
     }
 
@@ -272,8 +272,8 @@ function App() {
 
       const parametros = new URLSearchParams({
         specialty: agendamento.especialidade,
-        from: agendamento.data,
-        to: agendamento.data,
+        from: obterDataLocal(),
+        to: obterDataLocalComDeslocamento(30),
       });
 
       try {
@@ -293,11 +293,10 @@ function App() {
           setAgendamento((atual) => ({
             ...atual,
             profissional: "",
+            data: "",
             horario: "",
             slotId: "",
           }));
-          setReservaAtiva(null);
-          setAgendamentoConfirmado(false);
         }
       } catch (erro) {
         if (!ignorarResposta) {
@@ -318,10 +317,10 @@ function App() {
     return () => {
       ignorarResposta = true;
     };
-  }, [telaAtual, agendamento.data, agendamento.especialidade]);
+  }, [telaAtual, etapaAgendamento, agendamento.especialidade, modalidadeApi]);
 
   function alterarIdentificador(evento) {
-    setIdentificador(evento.target.value);
+    setIdentificador(formatarCPF(evento.target.value));
     setMensagem("");
   }
 
@@ -349,7 +348,7 @@ function App() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          identificador: identificador.trim(),
+          identificador: identificador.replace(/\D/g, ""),
           password: senhaLogin,
         }),
       });
@@ -383,19 +382,21 @@ function App() {
     setTelaAtual("cadastro");
     setEtapaCadastro(1);
     setMensagem("");
-    setMensagemCadastro("");
   }
 
   function voltarParaLogin() {
     setTelaAtual("login");
     setEtapaCadastro(1);
-    setMensagemCadastro("");
     setMensagemAgendamento("");
     setMensagemInicio("");
   }
 
   function abrirAgendamento() {
     setTelaAtual("agendamento");
+    setEtapaAgendamento(1);
+    setAgendamentoConfirmado(false);
+    setReservaAtiva(null);
+    setSlotsDisponiveis([]);
     setMensagemAgendamento("");
     setMensagemInicio("");
   }
@@ -431,16 +432,18 @@ function App() {
       novoValor = formatarCPF(value);
     }
 
-    if (name === "celular" || name === "telefoneFixo") {
+    if (name === "celular") {
       novoValor = formatarTelefone(value);
+    }
+
+    if (name === "senha") {
+      novoValor = value.replace(/\D/g, "");
     }
 
     setDadosCadastro((dadosAtuais) => ({
       ...dadosAtuais,
       [name]: novoValor,
     }));
-
-    setMensagemCadastro("");
   }
 
   function marcarCampoTocado(campo) {
@@ -462,22 +465,8 @@ function App() {
     if (campo === "cpf") {
       const numeros = dadosCadastro.cpf.replace(/\D/g, "");
 
-      if (numeros.length < 11) {
-        return "CPF incompleto. Digite os 11 números.";
-      }
-
-      if (!validarCPF(numeros)) {
-        return "CPF inválido. Confira os números digitados.";
-      }
-    }
-
-    if (campo === "dataNascimento") {
-      if (!dadosCadastro.dataNascimento) {
-        return "Informe sua data de nascimento.";
-      }
-
-      if (!validarDataNascimento(dadosCadastro.dataNascimento)) {
-        return "A data de nascimento deve estar no passado.";
+      if (numeros.length !== 11) {
+        return "Digite os 11 números do CPF.";
       }
     }
 
@@ -485,34 +474,16 @@ function App() {
       const numeros = dadosCadastro.celular.replace(/\D/g, "");
 
       if (numeros.length < 11) {
-        return "Celular incompleto. Digite DDD e número.";
+        return "Telefone incompleto. Digite DDD e número.";
       }
 
       if (!validarCelular(dadosCadastro.celular)) {
-        return "Informe um celular válido com DDD.";
+        return "Informe um telefone válido com DDD.";
       }
     }
 
-    if (
-      campo === "telefoneFixo" &&
-      !validarTelefoneFixo(dadosCadastro.telefoneFixo)
-    ) {
-      return "Informe um telefone fixo válido com DDD.";
-    }
-
-    if (campo === "email" && !validarEmail(dadosCadastro.email)) {
-      return "Informe um e-mail válido.";
-    }
-
     if (campo === "senha" && !validarSenha(dadosCadastro.senha)) {
-      return "A senha deve ter 8 a 72 caracteres, maiúscula, minúscula, número e caractere especial.";
-    }
-
-    if (
-      campo === "confirmarSenha" &&
-      dadosCadastro.confirmarSenha !== dadosCadastro.senha
-    ) {
-      return "As senhas não conferem.";
+      return "A senha deve conter somente números.";
     }
 
     return "";
@@ -526,137 +497,26 @@ function App() {
       nome: true,
       cpf: true,
       celular: true,
-      dataNascimento: true,
-      telefoneFixo: true,
-      email: true,
+      senha: true,
     }));
 
+    const cpfNumeros = dadosCadastro.cpf.replace(/\D/g, "");
     const dadosValidos =
       Boolean(dadosCadastro.nome.trim()) &&
-      validarCPF(dadosCadastro.cpf) &&
+      cpfNumeros.length === 11 &&
       validarCelular(dadosCadastro.celular) &&
-      validarDataNascimento(dadosCadastro.dataNascimento) &&
-      validarTelefoneFixo(dadosCadastro.telefoneFixo) &&
-      validarEmail(dadosCadastro.email);
+      validarSenha(dadosCadastro.senha);
 
     if (dadosValidos) {
       setEtapaCadastro(2);
-      setMensagemCadastro("");
-    }
-  }
-
-  async function confirmarCadastro(evento) {
-    evento.preventDefault();
-
-    setCamposTocados((atuais) => ({
-      ...atuais,
-      senha: true,
-      confirmarSenha: true,
-    }));
-
-    const senhasValidas =
-      validarSenha(dadosCadastro.senha) &&
-      dadosCadastro.confirmarSenha === dadosCadastro.senha;
-
-    if (!senhasValidas) {
-      return;
-    }
-
-    setMensagemCadastro("");
-    setSalvandoCadastro(true);
-
-    try {
-      const resposta = await fetch(
-        `${API_BASE_URL}/scheduling/patient/save`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: dadosCadastro.nome.trim(),
-            CPF: dadosCadastro.cpf.replace(/\D/g, ""),
-            birthDate: dadosCadastro.dataNascimento,
-            email: dadosCadastro.email.trim(),
-            cellPhone: dadosCadastro.celular.replace(/\D/g, ""),
-            landPhone:
-              dadosCadastro.telefoneFixo.replace(/\D/g, "") || null,
-            pwd: dadosCadastro.pwd || null,
-            password: dadosCadastro.senha,
-            confirmPassword: dadosCadastro.confirmarSenha,
-          }),
-        }
-      );
-
-      const textoResposta = await resposta.text();
-      let dadosResposta = {};
-
-      if (textoResposta) {
-        try {
-          dadosResposta = JSON.parse(textoResposta);
-        } catch {
-          dadosResposta = {};
-        }
-      }
-
-      if (!resposta.ok) {
-        setMensagemCadastro(
-          dadosResposta.message ||
-            dadosResposta.detail ||
-            "Não foi possível concluir o cadastro. Confira os dados e tente novamente."
-        );
-        return;
-      }
-
-      setIdentificador(dadosCadastro.email.trim());
-      setSenhaLogin("");
-      setIdentificadorTocado(false);
-      setMensagem(
-        "Cadastro concluído. Entre com seu e-mail, CPF ou telefone e senha."
-      );
-      setMensagemCadastro("");
-      setTelaAtual("login");
-      setEtapaCadastro(1);
-    } catch {
-      setMensagemCadastro(
-        "Não foi possível conectar ao servidor. Confira se o backend está rodando."
-      );
-    } finally {
-      setSalvandoCadastro(false);
-    }
-  }
-
-  function atualizarAgendamento(evento) {
-    const { name, value } = evento.target;
-
-    setAgendamento((atual) => ({
-      ...atual,
-      [name]: value,
-      ...(name === "data" || name === "especialidade"
-        ? { profissional: "", horario: "", slotId: "" }
-        : {}),
-      ...(name === "profissional" || name === "modalidade"
-        ? { horario: "", slotId: "" }
-        : {}),
-    }));
-
-    setMensagemAgendamento("");
-
-    if (
-      name === "data" ||
-      name === "especialidade" ||
-      name === "profissional" ||
-      name === "modalidade"
-    ) {
-      setReservaAtiva(null);
-      setAgendamentoConfirmado(false);
     }
   }
 
   function selecionarHorario(slot) {
     setAgendamento((atual) => ({
       ...atual,
+      data: slot.date || slot.agendaDate || slot.slotDate || slot.day || "",
+      profissional: slot.doctorId,
       horario: slot.time.slice(0, 5),
       slotId: String(slot.id),
     }));
@@ -674,9 +534,7 @@ function App() {
     }
 
     if (!slotSelecionado) {
-      setMensagemAgendamento(
-        "Selecione a especialidade, a data, o profissional e um horário disponível."
-      );
+      setMensagemAgendamento("Selecione um horário disponível para continuar.");
       return;
     }
 
@@ -719,10 +577,6 @@ function App() {
         }
 
         setReservaAtiva(dados);
-        setMensagemAgendamento(
-          "Horário reservado por 60 segundos. Clique novamente para confirmar a consulta."
-        );
-        return;
       }
 
       confirmacaoEmAndamento = true;
@@ -755,9 +609,8 @@ function App() {
 
       setAgendamentoConfirmado(true);
       setReservaAtiva(null);
-      setMensagemAgendamento(
-        "Consulta confirmada com sucesso. O horário foi salvo na agenda."
-      );
+      setEtapaAgendamento(3);
+      setMensagemAgendamento("Consulta confirmada com sucesso.");
     } catch (erro) {
       if (confirmacaoEmAndamento) {
         setReservaAtiva(null);
@@ -787,20 +640,53 @@ function App() {
       <header
         className={`cabecalho ${
           telaAtual === "inicio" ? "cabecalho-inicio" : ""
+        } ${telaAtual === "agendamento" ? "cabecalho-agendamento" : ""
         }`}
       >
-        <img
-          src="/imagens/logo-agenda-facil.png"
-          alt="Agenda Fácil"
-          className="logo"
-        />
+        <div className="logo" aria-label="Agenda Fácil">
+          <svg
+            className="icone-logo-agenda"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20.8 8.8c0 5.5-8.8 11-8.8 11S3.2 14.3 3.2 8.8a4.6 4.6 0 0 1 8-3.1 4.6 4.6 0 0 1 8 3.1Z" />
+          </svg>
+          <span>Agenda Fácil</span>
+        </div>
 
         <div
           className="controles-acessibilidade"
           role="group"
           aria-label="Controles de acessibilidade"
         >
-          <span className="rotulo-acessibilidade">Acessibilidade</span>
+          <span className="grupo-acessibilidade">
+            <svg
+              className="icone-acessibilidade"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <circle
+                cx="12"
+                cy="7.5"
+                r="1.2"
+                fill="currentColor"
+                stroke="none"
+              />
+              <path d="M8 10.5h8M12 10.5v5.5m0 0-3 3m3-3 3 3" />
+            </svg>
+            <span className="rotulo-acessibilidade">Acessibilidade</span>
+          </span>
 
           <button
             type="button"
@@ -832,32 +718,37 @@ function App() {
           </button>
         </div>
 
-        {telaAtual === "inicio" && (
+        {(telaAtual === "inicio" || telaAtual === "agendamento" ||
+          (telaAtual === "cadastro" && etapaCadastro === 2)) && (
           <div className="acoes-cabecalho-inicio">
             <button
               type="button"
               className="botao-notificacao"
               aria-label="Notificações"
-              onClick={() =>
-                setMensagemInicio("Você não tem notificações novas.")
-              }
+              onClick={() => {
+                if (telaAtual === "inicio") {
+                  setMensagemInicio("Você não tem notificações novas.");
+                }
+              }}
             >
               ♧
             </button>
 
-            <button
-              type="button"
-              className="botao-perfil-inicio"
-              onClick={() =>
-                setMensagemInicio("O perfil do usuário será conectado ao sistema.")
-              }
-            >
-              <span className="icone-perfil-inicio" aria-hidden="true">
-                ◉
-              </span>
-              <span>Olá, {usuarioAtual?.userName || "Rosana"}</span>
-              <span aria-hidden="true">⌄</span>
-            </button>
+            {(telaAtual === "inicio" || telaAtual === "agendamento") && (
+              <button
+                type="button"
+                className="botao-perfil-inicio"
+                onClick={() =>
+                  setMensagemInicio("O perfil do usuário será conectado ao sistema.")
+                }
+              >
+                <span className="icone-perfil-inicio" aria-hidden="true">
+                  ◉
+                </span>
+                <span>Olá, {usuarioAtual?.userName || "Rosana"}</span>
+                <span aria-hidden="true">⌄</span>
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -904,235 +795,285 @@ function App() {
           </section>
         </main>
       ) : telaAtual === "agendamento" ? (
-        <main className="conteudo-agendamento">
-          <nav className="caminho-cadastro" aria-label="Navegação">
-            <button type="button" onClick={voltarParaInicio}>
-              Início
-            </button>
-            <span aria-hidden="true">›</span>
-            <span>Agendar consulta</span>
-          </nav>
-
-          <div className="titulo-agendamento">
-            <div>
-              <h1>Agendar consulta</h1>
-              <p>Escolha o profissional, a data e um horário disponível.</p>
-            </div>
-            <span className="etiqueta-etapa">Etapa 1 de 2</span>
-          </div>
-
-          <div className="aviso-demonstracao" role="note">
-            <strong>Horários do sistema:</strong> selecione a especialidade e a
-            data para consultar os horários disponíveis.
-          </div>
-
-          <div className="layout-agendamento">
-            <form className="card-agendamento" onSubmit={confirmarAgendamento}>
-              <section className="secao-agendamento">
-                <h2>1. Escolha o atendimento</h2>
-                <label htmlFor="modalidade">Modalidade da consulta</label>
-                <select
-                  id="modalidade"
-                  name="modalidade"
-                  value={agendamento.modalidade}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                >
-                  <option value="Presencial">Presencial</option>
-                  <option value="Teleconsulta">Teleconsulta</option>
-                </select>
-              </section>
-
-              <section className="secao-agendamento">
-                <h2>2. Escolha a especialidade</h2>
-                <label htmlFor="especialidade">Especialidade</label>
-                <select
-                  id="especialidade"
-                  name="especialidade"
-                  value={agendamento.especialidade}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                  required
-                >
-                  {especialidadesDisponiveis.map((especialidade) => (
-                    <option
-                      key={especialidade.codigo}
-                      value={especialidade.codigo}
-                    >
-                      {especialidade.nome}
-                    </option>
-                  ))}
-                </select>
-              </section>
-
-              <section className="secao-agendamento">
-                <h2>3. Escolha a data</h2>
-                <label htmlFor="data-consulta">Data da consulta</label>
-                <input
-                  id="data-consulta"
-                  name="data"
-                  type="date"
-                  min={obterDataLocal()}
-                  value={agendamento.data}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                  required
+        agendamentoConfirmado ? (
+          <main className="conteudo-agendamento fluxo-agendamento">
+            <section className="sucesso-agendamento" aria-labelledby="titulo-sucesso-agendamento">
+              <svg
+                className="icone-sucesso-agendamento"
+                viewBox="0 0 64 64"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="32" cy="32" r="27" fill="currentColor" />
+                <path
+                  d="m19 32 9 9 18-21"
+                  stroke="#ffffff"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
+              </svg>
 
+              <h1 id="titulo-sucesso-agendamento">
+                Sua consulta foi agendada com sucesso!
+              </h1>
+              <p className="texto-sucesso-agendamento">
+                Você pode acompanhar os detalhes em Meus Agendamentos
+              </p>
+
+              <div className="detalhes-consulta sucesso-detalhes-consulta">
+                <div className="detalhe-profissional-agendamento">
+                  <strong>{slotSelecionado?.doctorName}</strong>
+                  <span>Clínico Geral</span>
+                </div>
+                <strong>{unidadeAtendimento.nome}</strong>
+                <div className="detalhe-data-agendamento">
+                  <span aria-hidden="true">▦</span>
+                  <span>
+                    {formatarDataExibicao(agendamento.data)}, às {agendamento.horario}
+                  </span>
+                </div>
+                <div className="endereco-agendamento">
+                  <span>Endereço</span>
+                  <span>{unidadeAtendimento.endereco}</span>
+                  <span>{unidadeAtendimento.cidadeCep}</span>
+                </div>
+              </div>
+
+              <div className="acoes-sucesso-agendamento">
+                <button
+                  type="button"
+                  className="botao-secundario-agendamento"
+                  onClick={voltarParaInicio}
+                >
+                  Voltar para a tela inicial
+                </button>
+                <button
+                  type="button"
+                  className="botao-primario-agendamento"
+                  onClick={() => {
+                    setTelaAtual("inicio");
+                    setMensagemInicio(
+                      "A tela Meus Agendamentos será conectada ao sistema na próxima etapa."
+                    );
+                  }}
+                >
+                  Ver meus agendamentos
+                </button>
+              </div>
+            </section>
+          </main>
+        ) : (
+          <main className="conteudo-agendamento fluxo-agendamento">
+            <nav className="caminho-cadastro caminho-agendamento" aria-label="Navegação">
+              <button type="button" onClick={voltarParaInicio}>
+                Início
+              </button>
+              <span aria-hidden="true">›</span>
+              <span>Agendar consulta</span>
+            </nav>
+
+            {etapaAgendamento === 1 && (
+              <div className="cabecalho-etapa-agendamento">
+                <h1>Agendar Consulta</h1>
+                <p>Siga os passos para marcar sua consulta com o Clínico Geral</p>
+              </div>
+            )}
+
+            {etapaAgendamento === 2 && (
+              <div className="cabecalho-etapa-agendamento cabecalho-lista-horarios">
+                <div>
+                  <h1>Agendamento Clínico Geral</h1>
+                </div>
+                <aside className="info-como-funciona-agendamento">
+                  <h2><span aria-hidden="true">ⓘ</span> Como funciona?</h2>
+                  <p>Você seleciona o profissional desejado, o dia e o horário e confirma o agendamento</p>
+                </aside>
+              </div>
+            )}
+
+            <div className="passos-agendamento" aria-label="Etapas do agendamento">
+              <div className={`passo-agendamento ${etapaAgendamento > 1 ? "passo-concluido" : "passo-atual"}`}>
+                <span className="marcador-passo-agendamento">{etapaAgendamento > 1 ? "✓" : "1"}</span>
+                <span>Local</span>
+              </div>
+              <div className={`passo-agendamento ${etapaAgendamento === 2 ? "passo-atual" : etapaAgendamento > 2 ? "passo-concluido" : ""}`}>
+                <span className="marcador-passo-agendamento">{etapaAgendamento > 2 ? "✓" : "2"}</span>
+                <span>Profissional com dia e horário</span>
+              </div>
+              <div className={`passo-agendamento ${etapaAgendamento === 3 ? "passo-atual" : ""}`}>
+                <span className="marcador-passo-agendamento">3</span>
+                <span>Confirmação</span>
+              </div>
+            </div>
+
+            {etapaAgendamento === 1 && (
+              <section className="selecao-local-agendamento">
+                <p>Selecione a unidade abaixo (em breve teremos mais locais para melhor atendê-lo)</p>
+                <button
+                  type="button"
+                  className="cartao-local-agendamento"
+                  onClick={() => {
+                    setEtapaAgendamento(2);
+                    setMensagemAgendamento("");
+                  }}
+                >
+                  <span>Unidade de Atendimento</span>
+                  <strong>{unidadeAtendimento.nome}</strong>
+                  <span>{unidadeAtendimento.endereco}</span>
+                  <span>{unidadeAtendimento.cidadeCep}</span>
+                </button>
+                <button
+                  type="button"
+                  className="botao-secundario-agendamento voltar-local-agendamento"
+                  onClick={voltarParaInicio}
+                >
+                  ← Voltar
+                </button>
+              </section>
+            )}
+
+            {etapaAgendamento === 2 && (
+              <section className="lista-horarios-agendamento" aria-label="Horários disponíveis">
                 {carregandoSlots && (
-                  <p className="ajuda-agendamento" role="status">
-                    Buscando horários disponíveis...
+                  <p className="estado-horarios-agendamento" role="status">
+                    Buscando profissionais e horários disponíveis...
                   </p>
                 )}
+
+                {!carregandoSlots && horariosAgrupados.length > 0 && (
+                  <div className="grupos-horarios-agendamento">
+                    {horariosAgrupados.map((grupo) => (
+                      <article
+                        className="cartao-horarios-agendamento"
+                        key={`${grupo.data}-${grupo.doctorId}`}
+                      >
+                        <p className="data-grupo-horarios">
+                          {formatarDataCompleta(grupo.data)}
+                        </p>
+                        <h2>{grupo.doctorName}</h2>
+                        <div className="opcoes-horarios-agendamento">
+                          {grupo.slots
+                            .filter((slot) => slot.modality === modalidadeApi)
+                            .sort((a, b) => a.time.localeCompare(b.time))
+                            .map((slot) => (
+                              <button
+                                key={slot.id}
+                                type="button"
+                                className={
+                                  String(agendamento.slotId) === String(slot.id)
+                                    ? "horario-agendamento-selecionado"
+                                    : ""
+                                }
+                                onClick={() => selecionarHorario(slot)}
+                                aria-pressed={
+                                  String(agendamento.slotId) === String(slot.id)
+                                }
+                              >
+                                {slot.time.slice(0, 5)}
+                              </button>
+                            ))}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+
+                {!carregandoSlots && !horariosAgrupados.length && (
+                  <p className="estado-horarios-agendamento" role="status">
+                    {mensagemAgendamento || "Não há horários disponíveis no momento."}
+                  </p>
+                )}
+
+                {mensagemAgendamento && horariosAgrupados.length > 0 && (
+                  <p className="mensagem-etapa-agendamento" role="status">
+                    {mensagemAgendamento}
+                  </p>
+                )}
+
+                <div className="acoes-etapa-agendamento">
+                  <button
+                    type="button"
+                    className="botao-secundario-agendamento"
+                    onClick={() => {
+                      setEtapaAgendamento(1);
+                      setMensagemAgendamento("");
+                    }}
+                  >
+                    ← Voltar
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-primario-agendamento"
+                    onClick={() => {
+                      if (!slotSelecionado) {
+                        setMensagemAgendamento("Selecione um horário para continuar.");
+                        return;
+                      }
+                      setEtapaAgendamento(3);
+                      setMensagemAgendamento("");
+                    }}
+                    disabled={!slotSelecionado}
+                  >
+                    Continuar →
+                  </button>
+                </div>
               </section>
+            )}
 
-              <section className="secao-agendamento">
-                <h2>4. Escolha o profissional e o horário</h2>
-                <label htmlFor="profissional">Profissional</label>
-                <select
-                  id="profissional"
-                  name="profissional"
-                  value={agendamento.profissional}
-                  onChange={atualizarAgendamento}
-                  disabled={
-                    !agendamento.data ||
-                    carregandoSlots ||
-                    profissionaisDisponiveis.length === 0 ||
-                    Boolean(reservaAtiva) ||
-                    agendamentoConfirmado
-                  }
-                  required
-                >
-                  <option value="">
-                    {profissionaisDisponiveis.length
-                      ? "Selecione um profissional"
-                      : "Nenhum profissional disponível"}
-                  </option>
-                  {profissionaisDisponiveis.map((profissional) => (
-                    <option key={profissional.id} value={profissional.id}>
-                      {profissional.nome}
-                    </option>
-                  ))}
-                </select>
-
-                <span className="rotulo-horarios">Horários disponíveis</span>
-                <div
-                  className="grade-horarios"
-                  role="group"
-                  aria-label="Horários"
-                >
-                  {slotsDoProfissional.map((slot) => (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      className={
-                        String(agendamento.slotId) === String(slot.id)
-                          ? "horario-selecionado"
-                          : ""
-                      }
-                      onClick={() => selecionarHorario(slot)}
-                      disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                      aria-pressed={
-                        String(agendamento.slotId) === String(slot.id)
-                      }
-                    >
-                      {slot.time.slice(0, 5)}
-                    </button>
-                  ))}
+            {etapaAgendamento === 3 && (
+              <section className="confirmacao-agendamento">
+                <div className="detalhes-consulta">
+                  <div className="detalhe-profissional-agendamento">
+                    <strong>{slotSelecionado?.doctorName}</strong>
+                    <span>Clínico Geral</span>
+                  </div>
+                  <strong>{unidadeAtendimento.nome}</strong>
+                  <div className="detalhe-data-agendamento">
+                    <span aria-hidden="true">▦</span>
+                    <span>
+                      {formatarDataExibicao(agendamento.data)}, às {agendamento.horario}
+                    </span>
+                  </div>
+                  <div className="endereco-agendamento">
+                    <span>Endereço</span>
+                    <span>{unidadeAtendimento.endereco}</span>
+                    <span>{unidadeAtendimento.cidadeCep}</span>
+                  </div>
                 </div>
 
-                {agendamento.data &&
-                  !carregandoSlots &&
-                  !slotsDoProfissional.length && (
-                    <p className="ajuda-agendamento">
-                      {slotsDisponiveis.length
-                        ? "Selecione um profissional para ver os horários."
-                        : "Não há horários disponíveis nesta data para a especialidade selecionada."}
-                    </p>
-                  )}
-
-                {!agendamento.data && (
-                  <p className="ajuda-agendamento">
-                    Selecione a data para carregar os horários do sistema.
+                {mensagemAgendamento && (
+                  <p className="mensagem-etapa-agendamento" role="status">
+                    {mensagemAgendamento}
                   </p>
                 )}
+
+                <div className="acoes-etapa-agendamento">
+                  <button
+                    type="button"
+                    className="botao-secundario-agendamento"
+                    onClick={() => {
+                      setEtapaAgendamento(2);
+                      setMensagemAgendamento("");
+                    }}
+                  >
+                    ← Voltar
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-primario-agendamento"
+                    onClick={confirmarAgendamento}
+                    disabled={processandoAgendamento}
+                  >
+                    {processandoAgendamento
+                      ? "Confirmando..."
+                      : "Confirmar Agendamento"}
+                  </button>
+                </div>
               </section>
-
-              <button
-                type="submit"
-                className="botao-entrar botao-confirmar-agendamento"
-                disabled={processandoAgendamento || agendamentoConfirmado}
-              >
-                {processandoAgendamento
-                  ? "Processando..."
-                  : agendamentoConfirmado
-                    ? "Consulta confirmada"
-                    : reservaAtiva
-                      ? "Confirmar consulta"
-                      : "Reservar horário"}
-              </button>
-
-              {reservaAtiva && !agendamentoConfirmado && (
-                <p className="mensagem-agendamento" role="status">
-                  Reserva válida até{" "}
-                  {new Date(reservaAtiva.expiresAt).toLocaleTimeString("pt-BR")}.
-                  Confirme dentro de 60 segundos.
-                </p>
-              )}
-
-              {mensagemAgendamento && (
-                <p
-                  className="mensagem-agendamento"
-                  role="status"
-                  aria-live="polite"
-                >
-                  {mensagemAgendamento}
-                </p>
-              )}
-            </form>
-
-            <aside className="resumo-agendamento">
-              <h2>Resumo da consulta</h2>
-
-              <div className="item-resumo">
-                <span>Modalidade</span>
-                <strong>{agendamento.modalidade}</strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Especialidade</span>
-                <strong>{especialidadeSelecionada?.nome || "A selecionar"}</strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Profissional</span>
-                <strong>
-                  {profissionalSelecionado
-                    ? profissionalSelecionado.nome
-                    : "A selecionar"}
-                </strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Data</span>
-                <strong>
-                  {agendamento.data
-                    ? formatarDataExibicao(agendamento.data)
-                    : "A selecionar"}
-                </strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Horário</span>
-                <strong>{agendamento.horario || "A selecionar"}</strong>
-              </div>
-
-              <p className="texto-resumo">
-                Você poderá revisar os dados antes de concluir o agendamento.
-              </p>
-            </aside>
-          </div>
-        </main>
+            )}
+          </main>
+        )
       ) : telaAtual === "login" ? (
         <main className="conteudo-login">
           <section className="lado-esquerdo">
@@ -1158,16 +1099,17 @@ function App() {
           <section className="lado-direito">
             <form className="card-login" onSubmit={entrar}>
               <h2>Acesse sua conta</h2>
-              <p>Informe seus dados para entrar no sistema.</p>
+              <p>Informe seus dados para entrar na Agenda Fácil.</p>
 
-              <label htmlFor="identificador">Usuário</label>
+              <label htmlFor="identificador">CPF</label>
               <input
                 id="identificador"
                 name="identificador"
                 type="text"
                 autoComplete="username"
-                placeholder="Digite seu CPF, e-mail ou telefone"
-                aria-label="Digite seu CPF, e-mail ou telefone"
+                placeholder="Digite seu CPF (apenas números)"
+                aria-label="Digite seu CPF"
+                inputMode="numeric"
                 value={identificador}
                 onChange={alterarIdentificador}
                 onBlur={() => setIdentificadorTocado(true)}
@@ -1175,7 +1117,7 @@ function App() {
                 aria-describedby={
                   identificadorInvalido ? "erro-identificador" : undefined
                 }
-                maxLength={254}
+                maxLength={14}
                 required
               />
 
@@ -1197,9 +1139,10 @@ function App() {
                   type={mostrarSenha ? "text" : "password"}
                   autoComplete="current-password"
                   placeholder="Digite sua senha"
+                  inputMode="numeric"
                   value={senhaLogin}
                   onChange={(evento) => {
-                    setSenhaLogin(evento.target.value);
+                    setSenhaLogin(evento.target.value.replace(/\D/g, ""));
                     setMensagem("");
                   }}
                   required
@@ -1271,6 +1214,63 @@ function App() {
             </form>
           </section>
         </main>
+      ) : telaAtual === "cadastro" && etapaCadastro === 2 ? (
+        <main className="pagina-sucesso-cadastro">
+          <section
+            className="card-sucesso-cadastro"
+            aria-labelledby="titulo-sucesso-cadastro"
+          >
+            <svg
+              className="icone-sucesso-cadastro"
+              viewBox="0 0 120 120"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="48"
+                stroke="currentColor"
+                strokeWidth="8"
+              />
+              <path
+                d="M34 60l18 18 36-42"
+                stroke="currentColor"
+                strokeWidth="9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <h1 id="titulo-sucesso-cadastro">
+              Cadastro Realizado com Sucesso!
+            </h1>
+
+            <p>
+              Seu cadastro foi salvo em nosso sistema.
+              <br />
+              Agora você já pode agendar seu atendimento com o Clínico Geral
+            </p>
+
+            <div className="acoes-sucesso-cadastro">
+              <button
+                type="button"
+                className="botao-sucesso-voltar"
+                onClick={() => setEtapaCadastro(1)}
+              >
+                ← Voltar
+              </button>
+
+              <button
+                type="button"
+                className="botao-sucesso-inicio"
+                onClick={abrirInicio}
+              >
+                Ir para Início
+              </button>
+            </div>
+          </section>
+        </main>
       ) : (
         <main className="conteudo-cadastro">
           <nav className="caminho-cadastro" aria-label="Navegação">
@@ -1281,9 +1281,9 @@ function App() {
             <span>Cadastro</span>
           </nav>
 
-          <h1>Cadastro do beneficiário</h1>
+          <h1>Cadastro do Beneficiário</h1>
           <p className="descricao-cadastro">
-            Preencha os dados abaixo para continuar.
+            Preencha os dados abaixo para continuar
           </p>
 
           <div className="layout-cadastro">
@@ -1292,263 +1292,130 @@ function App() {
                 <span className={etapaCadastro === 1 ? "etapa-ativa" : ""}>
                   1. Seus dados
                 </span>
-                <span className={etapaCadastro === 2 ? "etapa-ativa" : ""}>
-                  2. Confirmação
+                <span
+                  className={
+                    etapaCadastro === 2
+                      ? "etapa-ativa"
+                      : "etapa-pendente"
+                  }
+                >
+                  {etapaCadastro === 2 ? (
+                    "2. Confirmação"
+                  ) : (
+                    <>
+                      <span className="numero-etapa">2</span>
+                      Confirmação
+                    </>
+                  )}
                 </span>
               </div>
 
-              {etapaCadastro === 1 ? (
-                <form onSubmit={continuarCadastro}>
-                  <label htmlFor="nome-cadastro">Nome completo</label>
-                  <input
-                    id="nome-cadastro"
-                    name="nome"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Digite seu nome completo"
-                    value={dadosCadastro.nome}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("nome")}
-                    aria-invalid={Boolean(obterErroCadastro("nome"))}
-                    required
-                  />
-                  {obterErroCadastro("nome") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("nome")}
-                    </p>
-                  )}
+              <form onSubmit={continuarCadastro}>
+                <label htmlFor="nome-cadastro">Nome completo</label>
+                <input
+                  id="nome-cadastro"
+                  name="nome"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Digite seu nome completo"
+                  value={dadosCadastro.nome}
+                  onChange={atualizarCadastro}
+                  onBlur={() => marcarCampoTocado("nome")}
+                  aria-invalid={Boolean(obterErroCadastro("nome"))}
+                  required
+                />
+                {obterErroCadastro("nome") && (
+                  <p className="erro-identificador" role="alert">
+                    {obterErroCadastro("nome")}
+                  </p>
+                )}
 
-                  <label htmlFor="cpf-cadastro">CPF</label>
-                  <input
-                    id="cpf-cadastro"
-                    name="cpf"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="Digite os 11 números do CPF"
-                    maxLength={14}
-                    value={dadosCadastro.cpf}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("cpf")}
-                    aria-invalid={Boolean(obterErroCadastro("cpf"))}
-                    required
-                  />
-                  {obterErroCadastro("cpf") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("cpf")}
-                    </p>
-                  )}
+                <label htmlFor="cpf-cadastro">CPF</label>
+                <input
+                  id="cpf-cadastro"
+                  name="cpf"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="Digite seu CPF"
+                  maxLength={14}
+                  value={dadosCadastro.cpf}
+                  onChange={atualizarCadastro}
+                  onBlur={() => marcarCampoTocado("cpf")}
+                  aria-invalid={Boolean(obterErroCadastro("cpf"))}
+                  required
+                />
+                {obterErroCadastro("cpf") && (
+                  <p className="erro-identificador" role="alert">
+                    {obterErroCadastro("cpf")}
+                  </p>
+                )}
 
-                  <label htmlFor="data-nascimento-cadastro">
-                    Data de nascimento
-                  </label>
-                  <input
-                    id="data-nascimento-cadastro"
-                    name="dataNascimento"
-                    type="date"
-                    max={obterDataLocal()}
-                    value={dadosCadastro.dataNascimento}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("dataNascimento")}
-                    aria-invalid={Boolean(
-                      obterErroCadastro("dataNascimento")
-                    )}
-                    required
-                  />
-                  {obterErroCadastro("dataNascimento") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("dataNascimento")}
-                    </p>
-                  )}
+                <label htmlFor="celular-cadastro">Telefone</label>
+                <input
+                  id="celular-cadastro"
+                  name="celular"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  placeholder="(00) 00000-0000"
+                  maxLength={15}
+                  value={dadosCadastro.celular}
+                  onChange={atualizarCadastro}
+                  onBlur={() => marcarCampoTocado("celular")}
+                  aria-invalid={Boolean(obterErroCadastro("celular"))}
+                  required
+                />
+                {obterErroCadastro("celular") && (
+                  <p className="erro-identificador" role="alert">
+                    {obterErroCadastro("celular")}
+                  </p>
+                )}
 
-                  <label htmlFor="celular-cadastro">Celular</label>
-                  <input
-                    id="celular-cadastro"
-                    name="celular"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    placeholder="Digite DDD e número do celular"
-                    maxLength={15}
-                    value={dadosCadastro.celular}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("celular")}
-                    aria-invalid={Boolean(obterErroCadastro("celular"))}
-                    required
-                  />
-                  {obterErroCadastro("celular") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("celular")}
-                    </p>
-                  )}
+                <label htmlFor="senha-cadastro">Senha</label>
+                <input
+                  id="senha-cadastro"
+                  name="senha"
+                  type={mostrarSenhaCadastro ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="Digite sua senha"
+                  inputMode="numeric"
+                  value={dadosCadastro.senha}
+                  onChange={atualizarCadastro}
+                  onBlur={() => marcarCampoTocado("senha")}
+                  aria-invalid={Boolean(obterErroCadastro("senha"))}
+                  required
+                />
+                {obterErroCadastro("senha") && (
+                  <p className="erro-identificador" role="alert">
+                    {obterErroCadastro("senha")}
+                  </p>
+                )}
 
-                  <label htmlFor="telefone-fixo-cadastro">
-                    Telefone fixo (opcional)
-                  </label>
+                <label className="mostrar-senha-cadastro">
                   <input
-                    id="telefone-fixo-cadastro"
-                    name="telefoneFixo"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    placeholder="Digite DDD e telefone fixo"
-                    maxLength={14}
-                    value={dadosCadastro.telefoneFixo}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("telefoneFixo")}
-                    aria-invalid={Boolean(
-                      obterErroCadastro("telefoneFixo")
-                    )}
+                    type="checkbox"
+                    checked={mostrarSenhaCadastro}
+                    onChange={(evento) =>
+                      setMostrarSenhaCadastro(evento.target.checked)
+                    }
                   />
-                  {obterErroCadastro("telefoneFixo") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("telefoneFixo")}
-                    </p>
-                  )}
+                  Mostrar senha
+                </label>
 
-                  <label htmlFor="pwd-cadastro">
-                    Tipo de deficiência (opcional)
-                  </label>
-                  <select
-                    id="pwd-cadastro"
-                    name="pwd"
-                    value={dadosCadastro.pwd}
-                    onChange={atualizarCadastro}
+                <div className="botoes-etapa">
+                  <button
+                    type="button"
+                    className="botao-cadastro"
+                    onClick={voltarParaLogin}
                   >
-                    <option value="">Prefiro não informar / Não se aplica</option>
-                    <option value="FISICA">Física</option>
-                    <option value="VISUAL">Visual</option>
-                    <option value="AUDITIVA">Auditiva</option>
-                    <option value="INTELECTUAL">Intelectual</option>
-                    <option value="PSICOSSOCIAL">Psicossocial</option>
-                    <option value="TEA">TEA</option>
-                    <option value="MULTIPLA">Múltipla</option>
-                  </select>
-
-                  <label htmlFor="email-cadastro">E-mail</label>
-                  <input
-                    id="email-cadastro"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="Digite seu e-mail"
-                    value={dadosCadastro.email}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("email")}
-                    aria-invalid={Boolean(obterErroCadastro("email"))}
-                    required
-                  />
-                  {obterErroCadastro("email") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("email")}
-                    </p>
-                  )}
-
-                  <div className="botoes-etapa">
-                    <button
-                      type="button"
-                      className="botao-cadastro"
-                      onClick={voltarParaLogin}
-                    >
-                      Voltar
-                    </button>
-                    <button type="submit" className="botao-entrar">
-                      Continuar
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <form onSubmit={confirmarCadastro}>
-                  <h2>Confirme seus dados</h2>
-
-                  <div className="resumo-cadastro">
-                    <p><strong>Nome:</strong> {dadosCadastro.nome}</p>
-                    <p><strong>CPF:</strong> {dadosCadastro.cpf}</p>
-                    <p>
-                      <strong>Nascimento:</strong>{" "}
-                      {formatarDataExibicao(dadosCadastro.dataNascimento)}
-                    </p>
-                    <p><strong>Celular:</strong> {dadosCadastro.celular}</p>
-                    <p><strong>E-mail:</strong> {dadosCadastro.email}</p>
-                  </div>
-
-                  <label htmlFor="senha-cadastro">Crie sua senha</label>
-                  <input
-                    id="senha-cadastro"
-                    name="senha"
-                    type={mostrarSenhaCadastro ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Mínimo de 8 caracteres"
-                    value={dadosCadastro.senha}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("senha")}
-                    aria-invalid={Boolean(obterErroCadastro("senha"))}
-                    required
-                  />
-                  {obterErroCadastro("senha") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("senha")}
-                    </p>
-                  )}
-
-                  <label htmlFor="confirmar-senha">Confirme sua senha</label>
-                  <input
-                    id="confirmar-senha"
-                    name="confirmarSenha"
-                    type={mostrarSenhaCadastro ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Digite a senha novamente"
-                    value={dadosCadastro.confirmarSenha}
-                    onChange={atualizarCadastro}
-                    onBlur={() => marcarCampoTocado("confirmarSenha")}
-                    aria-invalid={Boolean(
-                      obterErroCadastro("confirmarSenha")
-                    )}
-                    required
-                  />
-                  {obterErroCadastro("confirmarSenha") && (
-                    <p className="erro-identificador" role="alert">
-                      {obterErroCadastro("confirmarSenha")}
-                    </p>
-                  )}
-
-                  <label className="mostrar-senha-cadastro">
-                    <input
-                      type="checkbox"
-                      checked={mostrarSenhaCadastro}
-                      onChange={(evento) =>
-                        setMostrarSenhaCadastro(evento.target.checked)
-                      }
-                    />
-                    Mostrar senha
-                  </label>
-
-                  <div className="botoes-etapa">
-                    <button
-                      type="button"
-                      className="botao-cadastro"
-                      onClick={() => setEtapaCadastro(1)}
-                    >
-                      Voltar
-                    </button>
-                    <button
-                      type="submit"
-                      className="botao-entrar"
-                      disabled={salvandoCadastro}
-                    >
-                      {salvandoCadastro
-                        ? "Salvando cadastro..."
-                        : "Confirmar cadastro"}
-                    </button>
-                  </div>
-
-                  {mensagemCadastro && (
-                    <p role="status" className="mensagem">
-                      {mensagemCadastro}
-                    </p>
-                  )}
-                </form>
-              )}
+                    ← Voltar
+                  </button>
+                  <button type="submit" className="botao-entrar">
+                    Continuar →
+                  </button>
+                </div>
+              </form>
             </section>
 
             <aside className="apoio-cadastro">
@@ -1567,6 +1434,14 @@ function App() {
               </div>
             </aside>
           </div>
+
+          <button
+            type="button"
+            className="botao-voltar-topo"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            Voltar ao Topo ↑
+          </button>
         </main>
       )}
     </div>
