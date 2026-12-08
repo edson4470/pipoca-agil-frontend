@@ -299,7 +299,7 @@ function App() {
   }, [telaAtual, agendamento.data, agendamento.especialidade]);
 
   function alterarIdentificador(evento) {
-    setIdentificador(evento.target.value);
+    setIdentificador(formatarCPF(evento.target.value));
     setMensagem("");
   }
 
@@ -689,11 +689,18 @@ function App() {
     >
       <header
         className={`cabecalho ${
-          telaAtual === "inicio" ? "cabecalho-inicio" : ""
+        telaAtual === "inicio" ? "cabecalho-inicio cabecalho-cadastro" : ""
         } ${telaAtual === "cadastro" ? "cabecalho-cadastro" : ""}`}
       >
-        {telaAtual === "cadastro" ? (
+        {telaAtual === "cadastro" || telaAtual === "inicio" ? (
           <div className="marca-cadastro" aria-label="Agenda Fácil">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8.8 2.8Z" />
+            </svg>
+            <span>Agenda Fácil</span>
+          </div>
+        ) : telaAtual === "login" ? (
+          <div className="marca-login" aria-label="Agenda Fácil">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8.8 2.8Z" />
             </svg>
@@ -712,7 +719,22 @@ function App() {
           role="group"
           aria-label="Controles de acessibilidade"
         >
-          <span className="rotulo-acessibilidade">Acessibilidade</span>
+          <span className="rotulo-acessibilidade">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="7" r="1" />
+              <path d="M6.5 10.5h11M12 10.5v4.2m0 0-3 4m3-4 3 4" />
+            </svg>
+            Acessibilidade
+          </span>
 
           <button
             type="button"
@@ -780,7 +802,7 @@ function App() {
               <span className="icone-perfil-inicio" aria-hidden="true">
                 ◉
               </span>
-              <span>Olá, {usuarioAtual?.userName || "Rosana"}</span>
+              <span>Olá, {usuarioAtual?.userName?.trim() || "Usuário"}</span>
               <span aria-hidden="true">⌄</span>
             </button>
           </div>
@@ -1083,36 +1105,40 @@ function App() {
           <section className="lado-direito">
             <form className="card-login" onSubmit={entrar}>
               <h2>Acesse sua conta</h2>
-              <p>Informe seus dados para entrar no sistema.</p>
+              <p>Informe seus dados para entrar na Agenda Fácil</p>
 
-              <label htmlFor="identificador">Usuário</label>
-              <input
-                id="identificador"
-                name="identificador"
-                type="text"
-                autoComplete="username"
-                placeholder="Digite seu CPF, e-mail ou telefone"
-                aria-label="Digite seu CPF, e-mail ou telefone"
-                value={identificador}
-                onChange={alterarIdentificador}
-                onBlur={() => setIdentificadorTocado(true)}
-                aria-invalid={identificadorInvalido}
-                aria-describedby={
-                  identificadorInvalido ? "erro-identificador" : undefined
-                }
-                maxLength={254}
-                required
-              />
-
-              {identificadorInvalido && (
-                <p
-                  id="erro-identificador"
-                  className="erro-identificador"
-                  role="alert"
+              <label htmlFor="identificador">CPF</label>
+              <div className="campo-cpf">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  Informe um CPF, e-mail ou telefone válido.
-                </p>
-              )}
+                  <circle cx="12" cy="8" r="3.2" />
+                  <path d="M5.5 20c.5-3.7 2.7-5.5 6.5-5.5s6 1.8 6.5 5.5" />
+                </svg>
+                <input
+                  id="identificador"
+                  name="identificador"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="username"
+                  placeholder="Digite seu CPF (apenas números)"
+                  aria-label="Digite seu CPF (apenas números)"
+                  value={identificador}
+                  onChange={alterarIdentificador}
+                  onBlur={() => setIdentificadorTocado(true)}
+                  aria-invalid={identificadorInvalido}
+                  maxLength={14}
+                  required
+                />
+              </div>
+
+
 
               <label htmlFor="senha-login">Senha</label>
               <div className="campo-senha">
@@ -1354,10 +1380,12 @@ function App() {
         ) : (
           <main className="conteudo-sucesso-cadastro">
             <section className="card-sucesso-cadastro" aria-labelledby="titulo-sucesso-cadastro">
-              <svg className="icone-sucesso-cadastro" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                <circle cx="60" cy="60" r="47" stroke="currentColor" strokeWidth="8" strokeDasharray="250 35" strokeLinecap="round" transform="rotate(-45 60 60)" />
-                <path d="m34 61 18 18 39-44" stroke="#63bd76" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <img
+  className="icone-sucesso-cadastro"
+  src="/imagens/confirmado.webp"
+  alt=""
+  aria-hidden="true"
+/>
 
               <h1 id="titulo-sucesso-cadastro">Cadastro Realizado com Sucesso!</h1>
               <p>
