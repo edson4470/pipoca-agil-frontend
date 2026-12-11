@@ -487,7 +487,7 @@ function App() {
     setMensagemCadastro("");
 
     try {
-      const resposta = await fetch(`${API_BASE_URL}/scheduling/patient/save`, {
+      const resposta = await fetch(`${API_BASE_URL}/agendamento/paciente/salvar`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
