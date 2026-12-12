@@ -71,7 +71,7 @@ function validarDataNascimento(valor) {
 }
 
 function validarSenha(valor) {
-  return /^\d{8,72}$/.test(valor);
+  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,72}$/.test(valor);
 }
 
 function validarUsuarioLogin(valor) {
@@ -452,12 +452,9 @@ function App() {
     }
 
     if (campo === "senha" && !validarSenha(dadosCadastro.senha)) {
-      return "A senha deve conter de 8 a 72 números.";
-    }
-
-    return "";
+    return "Use de 8 a 72 caracteres, com letra maiúscula, letra minúscula, número e símbolo.";
   }
-
+}
   async function continuarCadastro(evento) {
     evento.preventDefault();
 
@@ -498,6 +495,7 @@ function App() {
           CPF: dadosCadastro.cpf.replace(/\D/g, ""),
           cellPhone: dadosCadastro.celular.replace(/\D/g, ""),
           password: dadosCadastro.senha,
+          confirmPassword: dadosCadastro.senha,
         }),
       });
 
