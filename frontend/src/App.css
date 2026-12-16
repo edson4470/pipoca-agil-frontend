@@ -2795,8 +2795,142 @@
   }
 }
 
-.pagina-inicio .banner-inclusao-digital {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
+/* Tela de seleção do local */
+.selecao-local-agendamento {
+  box-sizing: border-box;
+  min-height: calc(100vh - 96px);
+  padding: 53px max(24px, calc((100% - 1296px) / 2)) 48px;
+  background: #eff4f9;
+  color: #102d67;
+  font-family: "Nunito", sans-serif;
+}
+
+.local-navegacao {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
+}
+
+.local-navegacao button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.selecao-local-agendamento h1 {
+  margin: 56px 0 16px;
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.local-subtitulo,
+.local-instrucao {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.local-passos {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 48px 0;
+  padding: 0 36px;
+  list-style: none;
+}
+
+.local-passos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.local-passos li span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid #102d67;
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+.local-passos .local-passo-ativo {
+  background: #102d67;
+  color: white;
+}
+
+.local-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(610px, 100%);
+  min-height: 312px;
+  margin: 40px auto 0;
+  padding: 24px;
+  border: 1px solid #e2e6eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #102d67;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 6%);
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.local-cartao:hover {
+  border-color: #102d67;
+}
+
+.local-voltar {
+  display: block;
+  width: 200px;
+  height: 56px;
+  margin: 48px auto 0;
+  border: 1px solid rgb(16 45 103 / 40%);
+  border-radius: 12px;
+  background: #fff;
+  color: #102d67;
+  font: 700 20px "Nunito", sans-serif;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .selecao-local-agendamento {
+    padding: 28px 20px;
+  }
+
+  .selecao-local-agendamento h1 {
+    margin-top: 32px;
+    font-size: 34px;
+  }
+
+  .local-passos {
+    padding: 0;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+
+  .local-passos li,
+  .local-subtitulo,
+  .local-instrucao,
+  .local-cartao {
+    font-size: 18px;
+  }
+
+  .local-cartao {
+    min-height: 240px;
+  }
 }

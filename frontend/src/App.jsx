@@ -4,7 +4,7 @@ import "./App.css";
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
 const especialidadesDisponiveis = [
-  { codigo: "GERIATRA", nome: "Geriatria" },
+  { codigo: "CLINICO_GERAL", nome: "Clínico Geral" },
 ];
 
 const atalhosInicio = [
@@ -157,6 +157,7 @@ function IconeAtalho({ tipo }) {
 
 function App() {
   const [telaAtual, setTelaAtual] = useState("login");
+  const [localSelecionado, setLocalSelecionado] = useState(false);
   const [etapaCadastro, setEtapaCadastro] = useState(1);
 
   const [mensagem, setMensagem] = useState("");
@@ -189,7 +190,7 @@ function App() {
   const [mostrarSenhaCadastro, setMostrarSenhaCadastro] = useState(false);
 
   const [agendamento, setAgendamento] = useState({
-    especialidade: "GERIATRA",
+    especialidade: "CLINICO_GERAL",
     profissional: "",
     modalidade: "Presencial",
     data: "",
@@ -372,6 +373,7 @@ function App() {
     setTelaAtual("agendamento");
     setMensagemAgendamento("");
     setMensagemInicio("");
+    setLocalSelecionado(false);
   }
 
   function voltarParaInicio() {
@@ -850,6 +852,60 @@ function App() {
         </main>
       ) : telaAtual === "agendamento" ? (
         <main className="conteudo-agendamento">
+        {!localSelecionado ? (
+  <section className="selecao-local-agendamento">
+    <nav className="local-navegacao" aria-label="Navegação">
+      <button type="button" onClick={voltarParaInicio}>
+        ⌂ Início
+      </button>
+      <span aria-hidden="true">›</span>
+      <span>Agendar consulta</span>
+    </nav>
+
+    <h1>Agendar Consulta</h1>
+
+    <p className="local-subtitulo">
+      Siga os passos para marcar sua consulta com o Clínico Geral
+    </p>
+
+    <ol className="local-passos">
+      <li><span className="local-passo-ativo">1</span> Local</li>
+      <li><span>2</span> Profissional com dia e horário</li>
+      <li><span>3</span> Confirmação</li>
+    </ol>
+
+    <p className="local-instrucao">
+      Selecione a unidade abaixo (em breve teremos mais locais para melhor atendê-lo)
+    </p>
+
+    <button
+      type="button"
+      className="local-cartao"
+      onClick={() => setLocalSelecionado(true)}
+    >
+      <span>Unidade de Atendimento</span>
+      <strong>Unidade Básica de Saúde Central</strong>
+      <span>Rua das Flores, 120, Centro</span>
+      <span>Rio Claro/SP. CEP 13500-000</span>
+    </button>
+
+    <button
+      type="button"
+      className="local-voltar"
+      onClick={voltarParaInicio}
+    >
+      ← Voltar
+    </button>
+  </section>
+) : (
+  <>
+    <button
+      type="button"
+      className="local-voltar"
+      onClick={() => setLocalSelecionado(false)}
+    >
+      ← Voltar ao local
+    </button>
           <nav className="caminho-cadastro" aria-label="Navegação">
             <button type="button" onClick={voltarParaInicio}>
               Início
@@ -1077,6 +1133,8 @@ function App() {
               </p>
             </aside>
           </div>
+            </>
+)}
         </main>
       ) : telaAtual === "login" ? (
         <main className="conteudo-login">
