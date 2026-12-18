@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import EtapaProfissional from "./EtapaProfissional";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
@@ -678,9 +679,11 @@ function App() {
     setTamanhoFonte((anterior) => Math.min(anterior + 1, 20));
   }
 
-  function diminuirFonte() {
+    function diminuirFonte() {
     setTamanhoFonte((anterior) => Math.max(anterior - 1, 14));
   }
+
+  const areaInterna = telaAtual !== "login" && telaAtual !== "cadastro";
 
   return (
     <div
@@ -688,11 +691,15 @@ function App() {
       style={{ fontSize: `${tamanhoFonte}px` }}
     >
       <header
-        className={`cabecalho ${
-        telaAtual === "inicio" ? "cabecalho-inicio cabecalho-cadastro" : ""
-        } ${telaAtual === "cadastro" ? "cabecalho-cadastro" : ""}`}
+  className={`cabecalho ${
+    areaInterna
+      ? "cabecalho-inicio cabecalho-cadastro"
+      : telaAtual === "cadastro"
+        ? "cabecalho-cadastro"
+        : ""
+  }`}
       >
-        {telaAtual === "cadastro" || telaAtual === "inicio" ? (
+        {telaAtual === "cadastro" || areaInterna ? (
           <div className="marca-cadastro" aria-label="Agenda Fácil">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8.8 2.8Z" />
@@ -779,7 +786,7 @@ function App() {
           </button>
         )}
 
-        {telaAtual === "inicio" && (
+        {areaInterna && usuarioAtual && (
           <div className="acoes-cabecalho-inicio">
             <button
               type="button"
@@ -898,242 +905,13 @@ function App() {
     </button>
   </section>
 ) : (
-  <>
-    <button
-      type="button"
-      className="local-voltar"
-      onClick={() => setLocalSelecionado(false)}
-    >
-      ← Voltar ao local
-    </button>
-          <nav className="caminho-cadastro" aria-label="Navegação">
-            <button type="button" onClick={voltarParaInicio}>
-              Início
-            </button>
-            <span aria-hidden="true">›</span>
-            <span>Agendar consulta</span>
-          </nav>
-
-          <div className="titulo-agendamento">
-            <div>
-              <h1>Agendar consulta</h1>
-              <p>Escolha o profissional, a data e um horário disponível.</p>
-            </div>
-            <span className="etiqueta-etapa">Etapa 1 de 2</span>
-          </div>
-
-          <div className="aviso-demonstracao" role="note">
-            <strong>Horários do sistema:</strong> selecione a especialidade e a
-            data para consultar os horários disponíveis.
-          </div>
-
-          <div className="layout-agendamento">
-            <form className="card-agendamento" onSubmit={confirmarAgendamento}>
-              <section className="secao-agendamento">
-                <h2>1. Escolha o atendimento</h2>
-                <label htmlFor="modalidade">Modalidade da consulta</label>
-                <select
-                  id="modalidade"
-                  name="modalidade"
-                  value={agendamento.modalidade}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                >
-                  <option value="Presencial">Presencial</option>
-                  <option value="Teleconsulta">Teleconsulta</option>
-                </select>
-              </section>
-
-              <section className="secao-agendamento">
-                <h2>2. Escolha a especialidade</h2>
-                <label htmlFor="especialidade">Especialidade</label>
-                <select
-                  id="especialidade"
-                  name="especialidade"
-                  value={agendamento.especialidade}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                  required
-                >
-                  {especialidadesDisponiveis.map((especialidade) => (
-                    <option
-                      key={especialidade.codigo}
-                      value={especialidade.codigo}
-                    >
-                      {especialidade.nome}
-                    </option>
-                  ))}
-                </select>
-              </section>
-
-              <section className="secao-agendamento">
-                <h2>3. Escolha a data</h2>
-                <label htmlFor="data-consulta">Data da consulta</label>
-                <input
-                  id="data-consulta"
-                  name="data"
-                  type="date"
-                  min={obterDataLocal()}
-                  value={agendamento.data}
-                  onChange={atualizarAgendamento}
-                  disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                  required
-                />
-
-                {carregandoSlots && (
-                  <p className="ajuda-agendamento" role="status">
-                    Buscando horários disponíveis...
-                  </p>
-                )}
-              </section>
-
-              <section className="secao-agendamento">
-                <h2>4. Escolha o profissional e o horário</h2>
-                <label htmlFor="profissional">Profissional</label>
-                <select
-                  id="profissional"
-                  name="profissional"
-                  value={agendamento.profissional}
-                  onChange={atualizarAgendamento}
-                  disabled={
-                    !agendamento.data ||
-                    carregandoSlots ||
-                    profissionaisDisponiveis.length === 0 ||
-                    Boolean(reservaAtiva)
-                  }
-                  required
-                >
-                  <option value="">
-                    {profissionaisDisponiveis.length
-                      ? "Selecione um profissional"
-                      : "Nenhum profissional disponível"}
-                  </option>
-                  {profissionaisDisponiveis.map((profissional) => (
-                    <option key={profissional.id} value={profissional.id}>
-                      {profissional.nome}
-                    </option>
-                  ))}
-                </select>
-
-                <span className="rotulo-horarios">
-                  Horários disponíveis
-                </span>
-                <div
-                  className="grade-horarios"
-                  role="group"
-                  aria-label="Horários"
-                >
-                  {slotsDoProfissional.map((slot) => (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      className={
-                        String(agendamento.slotId) === String(slot.id)
-                          ? "horario-selecionado"
-                          : ""
-                      }
-                      onClick={() => selecionarHorario(slot)}
-                      disabled={Boolean(reservaAtiva) || agendamentoConfirmado}
-                      aria-pressed={
-                        String(agendamento.slotId) === String(slot.id)
-                      }
-                    >
-                      {slot.time.slice(0, 5)}
-                    </button>
-                  ))}
-                </div>
-
-                {agendamento.data &&
-                  !carregandoSlots &&
-                  !slotsDoProfissional.length && (
-                    <p className="ajuda-agendamento">
-                      {slotsDisponiveis.length
-                        ? "Selecione um profissional para ver os horários."
-                        : "Não há horários disponíveis nesta data para a especialidade selecionada."}
-                    </p>
-                  )}
-
-                {!agendamento.data && (
-                  <p className="ajuda-agendamento">
-                    Selecione a data para carregar os horários do sistema.
-                  </p>
-                )}
-              </section>
-
-              <button
-                type="submit"
-                className="botao-entrar botao-confirmar-agendamento"
-                disabled={processandoAgendamento || agendamentoConfirmado}
-              >
-                {processandoAgendamento
-                  ? "Processando..."
-                  : agendamentoConfirmado
-                    ? "Consulta confirmada"
-                    : reservaAtiva
-                      ? "Confirmar consulta"
-                      : "Reservar horário"}
-              </button>
-
-              {reservaAtiva && !agendamentoConfirmado && (
-                <p className="mensagem-agendamento" role="status">
-                  Reserva válida até {new Date(reservaAtiva.expiresAt).toLocaleTimeString("pt-BR")}.
-                  Confirme dentro de 60 segundos.
-                </p>
-              )}
-
-              {mensagemAgendamento && (
-                <p
-                  className="mensagem-agendamento"
-                  role="status"
-                  aria-live="polite"
-                >
-                  {mensagemAgendamento}
-                </p>
-              )}
-            </form>
-
-            <aside className="resumo-agendamento">
-              <h2>Resumo da consulta</h2>
-
-              <div className="item-resumo">
-                <span>Modalidade</span>
-                <strong>{agendamento.modalidade}</strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Profissional</span>
-                <strong>
-                  {profissionalSelecionado
-                    ? profissionalSelecionado.nome
-                    : "A selecionar"}
-                </strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Especialidade</span>
-                <strong>{especialidadeSelecionada?.nome || "A selecionar"}</strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Data</span>
-                <strong>
-                  {agendamento.data
-                    ? formatarDataExibicao(agendamento.data)
-                    : "A selecionar"}
-                </strong>
-              </div>
-
-              <div className="item-resumo">
-                <span>Horário</span>
-                <strong>{agendamento.horario || "A selecionar"}</strong>
-              </div>
-
-              <p className="texto-resumo">
-                Você poderá revisar os dados antes de concluir o agendamento.
-              </p>
-            </aside>
-          </div>
-            </>
+    <EtapaProfissional
+  apiUrl={API_BASE_URL}
+  usuarioAtual={usuarioAtual}
+  onVoltar={() => setLocalSelecionado(false)}
+  onInicio={voltarParaInicio}
+  onMeusAgendamentos={() => abrirAtalho("consultas")}
+/>
 )}
         </main>
       ) : telaAtual === "login" ? (

@@ -848,12 +848,12 @@
 /* ERRO NO MODO ALTO CONTRASTE */
 
 .alto-contraste .erro-cpf {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 .alto-contraste
 .card-login input[aria-invalid="true"] {
-  border: 2px solid #ffff00;
+  border: 2px solid #ffffff;
 }
 
 /* =====================================
@@ -910,16 +910,16 @@
 ===================================== */
 
 .alto-contraste .seletor-login {
-  color: #ffff00;
+  color: #ffffff;
   background: #151515;
 }
 
 .alto-contraste .erro-identificador {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 .alto-contraste .seletor-login:focus-visible {
-  outline-color: #ffff00;
+  outline-color: #ffffff;
 }
 
 /* Ajuste final do cabeçalho e da logo */
@@ -1394,7 +1394,7 @@
 .alto-contraste .cabecalho-cadastro,
 .alto-contraste .marca-cadastro,
 .alto-contraste .botao-notificacao-cadastro {
-  color: #ffff00;
+  color: #fffffa;
   background: #080808;
 }
 
@@ -1402,7 +1402,7 @@
 .alto-contraste .intro-cadastro p,
 .alto-contraste .pagina-cadastro-referencia .caminho-cadastro,
 .alto-contraste .pagina-cadastro-referencia .caminho-cadastro button {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 .alto-contraste .pagina-cadastro-referencia .card-login.card-cadastro,
@@ -1410,7 +1410,7 @@
 .alto-contraste .botao-voltar-topo {
   color: #fff;
   background: #151515;
-  border: 2px solid #ffff00;
+  border: 2px solid #fffffc;
 }
 
 .alto-contraste .pagina-cadastro-referencia .card-cadastro .formulario-cadastro > label,
@@ -1424,21 +1424,21 @@
 .alto-contraste .pagina-cadastro-referencia .card-cadastro .formulario-cadastro > select {
   color: #fff;
   background: #080808;
-  border: 2px solid #ffff00;
+  border: 2px solid #f7f7f7;
 }
 
 .alto-contraste .etapas-cadastro > span,
 .alto-contraste .numero-etapa,
 .alto-contraste .botao-voltar-cadastro {
-  color: #ffff00;
+  color: #fcfcfc;
   background: #151515;
-  border-color: #ffff00;
+  border-color: #ffffff;
 }
 
 .alto-contraste .botao-continuar-cadastro {
   color: #000;
-  background: #ffff00;
-  border-color: #ffff00;
+  background: #ffffff;
+  border-color: #fcfcf9;
 }
 
 @media (max-width: 900px) {
@@ -1671,16 +1671,16 @@
 .alto-contraste .card-sucesso-cadastro {
   color: #fff;
   background: #151515;
-  border: 2px solid #ffff00;
+  border: 2px solid #ffffff;
 }
 
 .alto-contraste .card-sucesso-cadastro h1,
 .alto-contraste .card-sucesso-cadastro p {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 .alto-contraste .icone-sucesso-cadastro {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 @media (max-width: 768px) {
@@ -2179,14 +2179,14 @@
 /* Mantém a função de alto contraste da tela de login. */
 .pagina-login.alto-contraste:has(.conteudo-login) .cabecalho {
   background: #080808;
-  box-shadow: 0 1px 0 #ffff00;
+  box-shadow: 0 1px 0 #ffffff;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .marca-login,
 .pagina-login.alto-contraste:has(.conteudo-login) .rotulo-acessibilidade,
 .pagina-login.alto-contraste:has(.conteudo-login) .lado-esquerdo h1,
 .pagina-login.alto-contraste:has(.conteudo-login) .lado-esquerdo > p {
-  color: #ffff00;
+  color: #fffffc;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .conteudo-login {
@@ -2199,7 +2199,7 @@
 
 .pagina-login.alto-contraste:has(.conteudo-login) .card-login {
   background: #151515;
-  border: 2px solid #ffff00;
+  border: 2px solid #ffffff;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .card-login h2,
@@ -2208,13 +2208,13 @@
 .pagina-login.alto-contraste:has(.conteudo-login) .campo-cpf svg,
 .pagina-login.alto-contraste:has(.conteudo-login) .botao-visualizar-senha,
 .pagina-login.alto-contraste:has(.conteudo-login) .esqueci-senha {
-  color: #ffff00;
+  color: #ffffff;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .card-login input {
   background: #080808;
   color: #fff;
-  border-color: #ffff00;
+  border-color: #fafaf7;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .card-login input::placeholder {
@@ -2222,15 +2222,15 @@
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .botao-entrar {
-  background: #ffff00;
+  background: #f7f7f6;
   color: #000;
 }
 
 .pagina-login.alto-contraste:has(.conteudo-login) .botao-cadastro,
 .pagina-login.alto-contraste:has(.conteudo-login) .botao-acessibilidade {
   background: #080808;
-  color: #ffff00;
-  border-color: #ffff00;
+  color: #f5f5f3;
+  border-color: #f5f5f1;
 }
 .pagina-login:has(.conteudo-login) .rotulo-acessibilidade {
   display: inline-flex;
@@ -2681,7 +2681,7 @@
 }
 
 .alto-contraste .pagina-inicio {
-  color: #ffff00;
+  color: #f5f5f3;
   background: #080808;
 }
 
@@ -2690,12 +2690,12 @@
 .alto-contraste .cartao-atalho,
 .alto-contraste .cartao-atalho span,
 .alto-contraste .mensagem-inicio {
-  color: #ffff00;
+  color: #f7f7f3;
 }
 
 .alto-contraste .cartao-atalho {
   background: #151515;
-  border-color: #ffff00;
+  border-color: #fcfcf6;
 }
 
 @media (max-width: 1200px) {
