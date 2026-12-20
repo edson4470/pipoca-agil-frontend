@@ -175,6 +175,19 @@ function App() {
   const [tamanhoFonte, setTamanhoFonte] = useState(16);
   const [altoContraste, setAltoContraste] = useState(false);
 
+ useEffect(() => {
+  document.documentElement.classList.toggle(
+    "contraste-global",
+    altoContraste
+  );
+
+  return () => {
+    document.documentElement.classList.remove(
+      "contraste-global"
+    );
+  };
+}, [altoContraste]);
+ 
   const [dadosCadastro, setDadosCadastro] = useState({
     nome: "",
     cpf: "",

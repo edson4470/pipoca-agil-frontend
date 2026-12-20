@@ -1764,6 +1764,8 @@
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
+  min-width: 232px;
+  min-height: 48px;
 }
 
 .pagina-login:has(.conteudo-login) .marca-login svg {
@@ -1788,20 +1790,19 @@
 .pagina-login:has(.conteudo-login) .rotulo-acessibilidade {
   margin-right: 16px;
 }
-
 .pagina-login:has(.conteudo-login) .controles-acessibilidade .botao-acessibilidade:nth-of-type(1),
 .pagina-login:has(.conteudo-login) .controles-acessibilidade .botao-acessibilidade:nth-of-type(2) {
-  width: 58px;
+  width: 44px;
   padding: 0 8px;
 }
 
 .pagina-login:has(.conteudo-login) .controles-acessibilidade .botao-acessibilidade:nth-of-type(1) {
-  border-radius: 10px 0 0 10px;
+  border-radius: 10px;
 }
 
 .pagina-login:has(.conteudo-login) .controles-acessibilidade .botao-acessibilidade:nth-of-type(2) {
-  margin-left: -1px;
-  border-radius: 0 10px 10px 0;
+  margin-left: 6px;
+  border-radius: 10px;
 }
 
 
@@ -1810,6 +1811,8 @@
   color: #102d67;
   font-size: 1.25em;
   font-weight: 700;
+  line-height: 1.25;
+  min-height: 33px;
 }
 
 .pagina-login:has(.conteudo-login) .botao-acessibilidade {
@@ -1828,7 +1831,7 @@
 
 .pagina-login:has(.conteudo-login) .botao-contraste {
   min-width: 202px;
-  margin-left: 16px;
+  margin-left: 30px;
   padding: 0 14px;
 }
 
@@ -2236,13 +2239,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-right: 24px;
+  margin-right: 30px;
   white-space: nowrap;
 }
 
 .pagina-login:has(.conteudo-login) .rotulo-acessibilidade svg {
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
@@ -2289,7 +2292,7 @@
 
   .pagina-login:has(.conteudo-cadastro) .cabecalho {
     box-sizing: border-box;
-    width: min(100%, 1445px);
+    width: min(100%, 1440px);
     height: 96px;
     min-height: 96px;
     margin: 0 auto;
@@ -2297,10 +2300,11 @@
     flex-wrap: nowrap;
   }
 
+  
   .pagina-login:has(.conteudo-cadastro) .icone-acessibilidade {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
   }
 
   .pagina-login:has(.conteudo-cadastro) .conteudo-cadastro {
@@ -2384,8 +2388,10 @@
   }
 
   .pagina-login:has(.conteudo-cadastro) .apoio-cadastro {
-    min-height: 183px;
-  }
+  min-height: 183px;
+  align-self: start;
+  margin-top: 200px;
+}
 
   .pagina-login:has(.conteudo-cadastro) .imagem-apoio-cadastro {
     top: -243px;
@@ -2442,7 +2448,7 @@
 }
 
 .pagina-login:has(.conteudo-cadastro) .ilustracao-cadastro {
-  transform: translateY(280px);
+  transform: translateY(-62px);
 }
 @media (min-width: 901px) {
   .conteudo-cadastro.pagina-cadastro-referencia
@@ -2489,8 +2495,8 @@
 .botao-notificacao::before {
   content: "";
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -2516,7 +2522,9 @@
   background: transparent;
   border: 0;
   font: inherit;
-  font-size: 16px;
+  font-size: 1.25em;
+  font-family: "Nunito", sans-serif;
+font-weight: 700;
   cursor: pointer;
 }
 
@@ -2527,7 +2535,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid currentColor;
+  border: 2px solid currentColor;
   border-radius: 50%;
   overflow: hidden;
   font-size: 0;
@@ -2796,6 +2804,99 @@
 }
 
 /* Tela de seleção do local */
+
+/* =====================================
+   CABEÇALHO PADRÃO - CADASTRO E TELAS INTERNAS
+===================================== */
+
+@media (min-width: 1200px) {
+
+  /* Logo Agenda Fácil */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .marca-cadastro,
+  .pagina-login .cabecalho.cabecalho-inicio .marca-cadastro {
+    font-size: 1.75em;
+    min-height: 48px;
+    min-width: 232px;
+  }
+
+  /* Símbolo do coração */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .marca-cadastro svg,
+  .pagina-login .cabecalho.cabecalho-inicio .marca-cadastro svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Controles de acessibilidade */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .controles-acessibilidade,
+  .pagina-login .cabecalho.cabecalho-inicio .controles-acessibilidade {
+    gap: 0;
+    font-family: "Nunito", sans-serif;
+  }
+
+  /* Texto Acessibilidade */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .rotulo-acessibilidade,
+  .pagina-login .cabecalho.cabecalho-inicio .rotulo-acessibilidade {
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.25;
+    min-height: 30px;
+    margin-right: 30px;
+    gap: 8px;
+  }
+
+  /* Símbolo de acessibilidade */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .rotulo-acessibilidade svg,
+  .pagina-login .cabecalho.cabecalho-inicio .rotulo-acessibilidade svg {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+  }
+
+  /* Botões de acessibilidade */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .botao-acessibilidade,
+  .pagina-login .cabecalho.cabecalho-inicio .botao-acessibilidade {
+    min-height: 44px;
+    font-size: 1em;
+    border-radius: 10px;
+  }
+
+  /* Tamanho dos botões A− e A+ */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .botao-acessibilidade:nth-of-type(1),
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .botao-acessibilidade:nth-of-type(2),
+  .pagina-login .cabecalho.cabecalho-inicio .botao-acessibilidade:nth-of-type(1),
+  .pagina-login .cabecalho.cabecalho-inicio .botao-acessibilidade:nth-of-type(2) {
+    width: 44px;
+    padding: 0 8px;
+  }
+
+  /* Espaçamento entre A− e A+ */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .botao-acessibilidade:nth-of-type(2),
+  .pagina-login .cabecalho.cabecalho-inicio .botao-acessibilidade:nth-of-type(2) {
+    margin-left: 6px;
+  }
+
+  /* Alto contraste */
+
+  .pagina-login:has(.conteudo-cadastro, .conteudo-sucesso-cadastro) .cabecalho .botao-contraste,
+  .pagina-login .cabecalho.cabecalho-inicio .botao-contraste {
+    font-size: 1.25em;
+    min-width: 202px;
+    min-height: 44px;
+    margin-left: 30px;
+  }
+
+}
+
+/* FIM DO CABEÇALHO PADRÃO */
+
 .selecao-local-agendamento {
   box-sizing: border-box;
   min-height: calc(100vh - 96px);
@@ -2934,3 +3035,97 @@
     min-height: 240px;
   }
 }
+
+/* =====================================
+   ALTO CONTRASTE GLOBAL - TODAS AS TELAS
+===================================== */
+
+html.contraste-global .pagina-login,
+html.contraste-global .pagina-login * {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+
+/* PRESERVAR FOTOGRAFIAS E BANNERS */
+
+html.contraste-global .pagina-login img {
+  background-color: transparent !important;
+  filter: none !important;
+}
+
+/* ÍCONES */
+
+html.contraste-global .pagina-login svg {
+  color: #ffffff !important;
+  background-color: transparent !important;
+}
+
+html.contraste-global .pagina-login svg [stroke]:not([stroke="none"]) {
+  stroke: #ffffff !important;
+}
+
+html.contraste-global .pagina-login svg [fill]:not([fill="none"]) {
+  fill: #ffffff !important;
+}
+
+/* CAMPOS DE PREENCHIMENTO */
+
+html.contraste-global input,
+html.contraste-global select,
+html.contraste-global textarea {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  caret-color: #ffffff;
+}
+
+html.contraste-global input::placeholder,
+html.contraste-global textarea::placeholder {
+  color: #ffffff !important;
+  opacity: 1;
+}
+
+/* BOTÕES DE ACESSIBILIDADE */
+
+html.contraste-global .botao-acessibilidade,
+html.contraste-global .rotulo-acessibilidade {
+  color: #fafaf3 !important;
+  border-color: #fafaf5 !important;
+}
+
+html.contraste-global .botao-contraste[aria-pressed="true"] {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* FOCO VISÍVEL PARA NAVEGAÇÃO */
+
+html.contraste-global :focus-visible {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px;
+}
+
+/* BOTÕES DESABILITADOS */
+
+html.contraste-global button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* CAMPOS COM ERRO */
+
+html.contraste-global [aria-invalid="true"] {
+  border: 2px dashed #ffffff !important;
+}
+
+/* CHECKBOX E RADIO */
+
+html.contraste-global input[type="checkbox"],
+html.contraste-global input[type="radio"] {
+  accent-color: #ffffff;
+}
+
