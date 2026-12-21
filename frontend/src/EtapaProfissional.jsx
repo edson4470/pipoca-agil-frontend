@@ -32,30 +32,45 @@ export default function EtapaProfissional({
     const fim = new Date(hoje);
     fim.setDate(fim.getDate() + 13);
 
-    const parametros = new URLSearchParams({
-      specialty: "CLINICO_GERAL",
-      from: dataLocal(hoje),
-      to: dataLocal(fim),
-    });
-
-    async function carregarHorarios() {
+        async function carregarHorarios() {
       try {
-        const resposta = await fetch(
-          `${apiUrl}/scheduling/agenda/slots?${parametros}`,
-          { signal: controle.signal }
+        const especialidades = [
+          { codigo: "CLINICO_GERAL", nome: "Clínico Geral" },
+          { codigo: "GERIATRA", nome: "Geriatra" },
+        ];
+
+        const resultados = await Promise.all(
+          especialidades.map(async (especialidade) => { 
+            const parametros = new URLSearchParams({
+              specialty: especialidade.codigo,
+              from: dataLocal(hoje),
+              to: dataLocal(fim),
+            });
+
+            const resposta = await fetch(
+              `${apiUrl}/scheduling/agenda/slots?${parametros}`,
+              { signal: controle.signal }
+            );
+
+            if (!resposta.ok) {
+              throw new Error("Não foi possível buscar os horários.");
+            }
+
+            const dados = await resposta.json();
+
+            return Array.isArray(dados)
+              ? dados
+                  .filter((item) => item.modality === "PRESENCIAL")
+                  .map((item) => ({
+                    ...item,
+                    especialidade: especialidade.nome,
+                  }))
+              : [];
+          })
         );
 
-        if (!resposta.ok) {
-          throw new Error("Não foi possível buscar os horários.");
-        }
+        setHorarios(resultados.flat());
 
-        const dados = await resposta.json();
-
-        setHorarios(
-          Array.isArray(dados)
-            ? dados.filter((item) => item.modality === "PRESENCIAL")
-            : []
-        );
       } catch (erro) {
         if (erro.name !== "AbortError") {
           setMensagem(erro.message);
@@ -268,7 +283,24 @@ if (selecionado) {
             setMensagem("");
           }}
         >
-          {confirmado ? "Ir para início" : "← Voltar"}
+          {confirmado ? "Ir para início" : (
+  <>
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M19 12H5M12 19L5 12L12 5" />
+    </svg>
+    Voltar
+  </>
+)}
         </button>
 
         {!confirmado && (
@@ -289,7 +321,23 @@ if (selecionado) {
   return (
     <section className="etapa-profissional">
       <nav className="ep-navegacao" aria-label="Navegação">
-        <button type="button" onClick={onInicio}>⌂ Início</button>
+        <button type="button" onClick={onInicio}>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 10L12 3L21 10V21H3Z" />
+    <path d="M9 21V13H15V21" />
+  </svg>
+  Início
+</button>
         <span>›</span>
         <span>Agendar consulta</span>
       </nav>
@@ -351,7 +399,20 @@ if (selecionado) {
 
       <div className="ep-rodape">
         <button type="button" onClick={onVoltar} disabled={processando}>
-          ← Voltar
+          <svg
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="2.2"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  aria-hidden="true"
+>
+  <path d="M19 12H5M12 19L5 12L12 5" />
+</svg>
+Voltar
         </button>
       </div>
     </section>

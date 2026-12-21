@@ -2914,6 +2914,9 @@ font-weight: 700;
 }
 
 .local-navegacao button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -2996,7 +2999,10 @@ font-weight: 700;
 }
 
 .local-voltar {
-  display: block;
+  display: flex;
+align-items: center;
+justify-content: center;
+gap: 12px;
   width: 200px;
   height: 56px;
   margin: 48px auto 0;

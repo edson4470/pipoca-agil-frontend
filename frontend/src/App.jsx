@@ -832,7 +832,20 @@ function App() {
       {telaAtual === "inicio" ? (
         <main className="pagina-inicio">
           <nav className="caminho-inicio" aria-label="Navegação">
-            <span aria-hidden="true">⌂</span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 10L12 3L21 10V21H3Z" />
+              <path d="M9 21V13H15V21" />
+            </svg>
             <span>Início</span>
           </nav>
 
@@ -876,7 +889,23 @@ function App() {
   <section className="selecao-local-agendamento">
     <nav className="local-navegacao" aria-label="Navegação">
       <button type="button" onClick={voltarParaInicio}>
-        ⌂ Início
+        <button type="button" onClick={voltarParaInicio}>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 10L12 3L21 10V21H3Z" />
+    <path d="M9 21V13H15V21" />
+  </svg>
+  Início
+</button>
       </button>
       <span aria-hidden="true">›</span>
       <span>Agendar consulta</span>
@@ -910,12 +939,25 @@ function App() {
     </button>
 
     <button
-      type="button"
-      className="local-voltar"
-      onClick={voltarParaInicio}
-    >
-      ← Voltar
-    </button>
+  type="button"
+  className="local-voltar"
+  onClick={voltarParaInicio}
+>
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M19 12H5M12 19L5 12L12 5" />
+  </svg>
+  Voltar
+</button>
   </section>
 ) : (
     <EtapaProfissional
@@ -1187,7 +1229,20 @@ function App() {
 
                   <div className="botoes-etapa">
                     <button type="button" className="botao-voltar-cadastro" onClick={voltarParaLogin}>
-                      <span aria-hidden="true">←</span> Voltar
+                      <svg
+                     width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 12H5M12 19L5 12L12 5" />
+                    </svg>
+                    Voltar
                     </button>
                     <button
                       type="submit"
@@ -1197,7 +1252,22 @@ function App() {
                       {salvandoCadastro ? (
                         "Salvando..."
                       ) : (
-                        <>Continuar <span aria-hidden="true">→</span></>
+                        <>
+                          Continuar
+                          <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12H19M12 5L19 12L12 19" />
+                          </svg>
+                        </>
                       )}
                     </button>
                   </div>
@@ -1243,10 +1313,37 @@ function App() {
 
               <div className="acoes-sucesso-cadastro">
                 <button type="button" className="botao-voltar-cadastro" onClick={() => setEtapaCadastro(1)}>
-                  <span aria-hidden="true">←</span> Voltar
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M19 12H5M12 19L5 12L12 5" />
+                  </svg>
+                  Voltar
                 </button>
                 <button type="button" className="botao-continuar-cadastro" onClick={abrirInicio}>
-                  <span aria-hidden="true">⌂</span> Ir para Início
+                  <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 10L12 3L21 10V21H3Z" />
+                      <path d="M9 21V13H15V21" />
+                    </svg>
+                    Ir para Início
                 </button>
               </div>
             </section>
